@@ -247,7 +247,9 @@ def classify(e):
         return 'VOICE', f"pitched {e['f0']} Hz ({note_name(e['f0'])}), {e['ring']*1000:.0f} ms, voice-like range"
     if e['low_share'] > 0.6 and e['ring'] > 0.3:
         return 'BOOM', f"{e['low_share']*100:.0f}% of the energy under 200 Hz, {e['ring']*1000:.0f} ms"
-    if e['tone_head'] >= 18 and e['flatness'] < 0.05:
+    # a short tone with most of its energy under 200 Hz is heard as a thump, not a note
+    # (a 70 Hz kick was called NOTE: tonal_peaks reports it near 150 Hz, but low_share is 1.0)
+    if e['tone_head'] >= 18 and e['flatness'] < 0.05 and e['low_share'] < 0.6:
         return 'NOTE', f"a short tone near {e['f_head']} Hz ({note_name(e['f_head'])}), {e['ring']*1000:.0f} ms"
     if e['flatness'] > 0.25 and e['ring'] > 0.25:
         return 'WHOOSH', f"noise for {e['ring']*1000:.0f} ms, centroid {e['centroid']} Hz"
